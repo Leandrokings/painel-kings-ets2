@@ -1,0 +1,128 @@
+============================================================
+  PAINEL KINGS — ETS2
+  Tutorial passo a passo (para quem nunca usou)
+  Dinheiro, XP, habilidades e garagens com 1 clique
+  Feito por Leandro Kings — Instagram: @kings_leandro
+============================================================
+
+O QUE É
+-------
+O Painel Kings é um programa para Euro Truck Simulator 2 (PC)
+que edita o seu save: coloca dinheiro, XP no máximo,
+habilidades no máximo (inclusive as especiais do DLC Coaches)
+e compra todas as garagens — tudo com um clique, sem precisar
+mexer em arquivo nenhum na mão.
+
+Ele faz backup automático do save antes de qualquer mudança.
+
+------------------------------------------------------------
+ANTES DE COMEÇAR
+------------------------------------------------------------
+1. Você precisa do Euro Truck Simulator 2 instalado (Steam).
+2. O jogo tem que estar FECHADO quando for aplicar qualquer
+   mudança. O próprio Painel avisa e bloqueia se o jogo
+   estiver aberto.
+3. Funciona no perfil salvo no PC ou na nuvem da Steam
+   (o Painel procura o save sozinho).
+
+------------------------------------------------------------
+PASSO A PASSO
+------------------------------------------------------------
+
+PASSO 1 — Abrir o programa
+  Dê dois cliques no arquivo PainelKingsETS2.exe.
+  Não precisa instalar nada.
+
+  >> Se o Windows mostrar uma tela azul avisando que
+     "protegeu o seu computador" (SmartScreen):
+     isso aparece porque o programa é novo e não tem
+     assinatura digital. Clique em "Mais informações"
+     e depois em "Executar assim mesmo".
+
+PASSO 2 — Conferir o seu save
+  O programa abre e procura o seu save sozinho.
+  No quadro "Situação atual" aparece:
+    - Dinheiro: quanto você tem agora
+    - XP e nível
+    - Garagens: quantas você já comprou
+
+  >> Se aparecer "nenhum game.sii encontrado":
+     clique no botão "Procurar…" e escolha o arquivo
+     game.sii do seu perfil. Ele fica dentro da pasta
+     do perfil, em save\autosave\game.sii.
+
+PASSO 3 — Escolher o que você quer
+  Clique em UM dos botões:
+
+  [ +100 mil ]
+      Adiciona 100 mil ao seu dinheiro.
+
+  [ +1 milhão ]
+      Adiciona 1 milhão ao seu dinheiro.
+
+  [ Definir dinheiro… ]
+      Você digita o valor exato que quer ter.
+
+  [ XP e habilidades no máximo ]
+      Coloca o XP no nível máximo (150), todas as
+      habilidades de caminhão no nível 6 e também as
+      habilidades especiais do DLC Coaches
+      (plantão longo, prazo apertado, satisfação e
+      aceleração suave).
+
+  [ Comprar todas as garagens ]
+      Compra todas as garagens do mapa e deixa todas
+      no tamanho Grande (5 vagas). Os caminhões e
+      motoristas que você já tem são mantidos.
+
+PASSO 4 — Confirmar
+  Vai aparecer uma janelinha perguntando se você tem
+  certeza, mostrando o que vai mudar. Clique em OK.
+
+  Nesse momento o programa:
+    1. Confere se o jogo está fechado
+    2. Faz um backup do save (arquivo com o nome
+       game.sii.bak-painel-... na mesma pasta do save)
+    3. Aplica a mudança e confere o resultado
+
+PASSO 5 — Jogar
+  Abra o Euro Truck Simulator 2 normalmente, entre no
+  seu perfil e confira: o dinheiro, o nível e as
+  garagens já estão lá.
+
+------------------------------------------------------------
+DEU ALGO ERRADO? — Restaurar o backup
+------------------------------------------------------------
+1. Feche o jogo.
+2. Abra o Painel Kings.
+3. Clique em "Restaurar backup".
+4. Confirme. O save volta para como estava antes da
+   última mudança.
+
+------------------------------------------------------------
+PERGUNTAS FREQUENTES
+------------------------------------------------------------
+P: Precisa de internet?
+R: Não. O programa funciona 100% offline.
+
+P: Funciona no multiplayer (TruckersMP / Convoy)?
+R: O Painel edita o save do seu perfil. Trainers e
+   edições desse tipo são coisa de jogador solo —
+   não use nada disso no TruckersMP, que pode banir.
+
+P: Posso usar em outro perfil?
+R: Pode. Use o botão "Procurar…" e escolha o game.sii
+   do outro perfil.
+
+P: O jogo atualizou. O Painel ainda funciona?
+R: Ele foi feito e testado na versão 1.62 do ETS2.
+   Em versões futuras pode precisar de atualização.
+
+P: É seguro? Vai estragar meu save?
+R: Antes de cada mudança o programa faz backup
+   automático, e você pode restaurar quando quiser
+   pelo botão "Restaurar backup".
+
+------------------------------------------------------------
+Feito por Leandro Kings — Instagram: @kings_leandro
+============================================================
