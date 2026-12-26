@@ -10,6 +10,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -300,6 +301,256 @@ namespace PainelKings.Core
                 result.Changed++;
             }
             return result;
+        }
+
+        // ---------- map discovery (economy block) ----------
+        public sealed class MapUnlockResult
+        {
+            public int Before;
+            public int After;
+            public int Added;
+        }
+
+        /// <summary>
+        /// Load the embedded full discovered-items list (ETS2 1.62, from the
+        /// community package "ETS2 MAP 100% DISCOVERED BY RODONITCHO MODS 1.62").
+        /// </summary>
+        public static List<long> LoadFullDiscoveredList()
+        {
+            var list = new List<long>();
+            using (var stream = typeof(SiiDocument).Assembly.GetManifestResourceStream("PainelKings.discovered-full.txt"))
+            {
+                if (stream == null)
+                    throw new InvalidOperationException("lista completa do mapa não encontrada dentro do programa");
+                using (var reader = new StreamReader(stream))
+                {
+                    string line;
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        line = line.Trim();
+                        if (line.Length > 0)
+                            list.Add(long.Parse(line, CultureInfo.InvariantCulture));
+                    }
+                }
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// Unlock the whole map: replace the economy block's discovered_items
+        /// array with the UNION of the save's current items and the full list
+        /// (no duplicates). Existing items keep their order; new ones are
+        /// appended in the full-list order. Indices are renumbered 0..N-1 and
+        /// the count line is updated. Nothing outside that span changes.
+        /// </summary>
+        public MapUnlockResult UnlockMap(IEnumerable<long> fullList)
+        {
+            Block eco = FindBlock("economy") ?? throw new InvalidOperationException("bloco economy não encontrado");
+            ParsedArray current = ParseArray(eco, "discovered_items");
+            var union = new List<string>();
+            var seen = new HashSet<string>();
+            foreach (string v in current.Entries)
+                if (seen.Add(v)) union.Add(v);
+            int before = union.Count;
+            foreach (long uid in fullList)
+            {
+                string v = uid.ToString(CultureInfo.InvariantCulture);
+                if (seen.Add(v)) union.Add(v);
+            }
+
+            // Rebuild: emit the new array where the first discovered_items line
+            // was and drop every old discovered_items line (count + entries).
+            var newLines = new List<string>();
+            bool emitted = false;
+            foreach (string line in eco.Lines)
+            {
+                Match m = FieldRe.Match(line);
+                if (m.Success && m.Groups[1].Value == "discovered_items")
+                {
+                    if (!emitted)
+                    {
+                        newLines.AddRange(ArrayLines("discovered_items", union));
+                        emitted = true;
+                    }
+                    continue;
+                }
+                newLines.Add(line);
+            }
+            if (!emitted) throw new InvalidOperationException("campo discovered_items não encontrado");
+            eco.Lines = newLines;
+            return new MapUnlockResult { Before = before, After = union.Count, Added = union.Count - before };
+        }
+
+        // ---------- dealers & recruitment agencies (economy block) ----------
+        public sealed class DealersResult
+        {
+            public int TotalDealers;
+            public int TotalAgencies;
+        }
+
+        /// <summary>
+        /// Load an embedded city-token list (ETS2 1.62). The dealers/agencies
+        /// lists were extracted from a verified 100% 1.62 save (RODONITCHO MODS
+        /// profile): in that save both unlocked_dealers and
+        /// unlocked_recruitments hold every city token of the game (388), which
+        /// is what makes the game show 144/144 dealers and 136/136 agencies —
+        /// tokens of cities without a dealer/agency are simply ignored.
+        /// </summary>
+        private static List<string> LoadTokenList(string resourceName, string missingMessage)
+        {
+            var list = new List<string>();
+            using (var stream = typeof(SiiDocument).Assembly.GetManifestResourceStream(resourceName))
+            {
+                if (stream == null)
+                    throw new InvalidOperationException(missingMessage);
+                using (var reader = new StreamReader(stream))
+                {
+                    string line;
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        line = line.Trim();
+                        if (line.Length > 0) list.Add(line);
+                    }
+                }
+            }
+            return list;
+        }
+
+        public static List<string> LoadFullDealersList()
+            => LoadTokenList("PainelKings.dealers-full.txt", "lista de concessionárias não encontrada dentro do programa");
+
+        public static List<string> LoadFullAgenciesList()
+            => LoadTokenList("PainelKings.agencies-full.txt", "lista de agências não encontrada dentro do programa");
+
+        /// <summary>Replace one economy array with the union (existing first, then new tokens in list order).</summary>
+        private List<string> UnionArray(Block eco, string field, IEnumerable<string> fullList)
+        {
+            ParsedArray current = ParseArray(eco, field);
+            var union = new List<string>();
+            var seen = new HashSet<string>();
+            foreach (string v in current.Entries)
+                if (v != "null" && seen.Add(v)) union.Add(v);
+            foreach (string token in fullList)
+                if (seen.Add(token)) union.Add(token);
+
+            var newLines = new List<string>();
+            bool emitted = false;
+            foreach (string line in eco.Lines)
+            {
+                Match m = FieldRe.Match(line);
+                if (m.Success && m.Groups[1].Value == field)
+                {
+                    if (!emitted)
+                    {
+                        newLines.AddRange(ArrayLines(field, union));
+                        emitted = true;
+                    }
+                    continue;
+                }
+                newLines.Add(line);
+            }
+            if (!emitted) throw new InvalidOperationException($"campo {field} não encontrado");
+            eco.Lines = newLines;
+            return union;
+        }
+
+        /// <summary>
+        /// Unlock every truck dealer and recruitment agency: replace the
+        /// economy block's unlocked_dealers and unlocked_recruitments arrays
+        /// with the UNION of the save's current tokens and the full 1.62 lists.
+        /// Nothing outside those two spans changes.
+        /// </summary>
+        public DealersResult UnlockDealersAgencies(IEnumerable<string> dealersList, IEnumerable<string> agenciesList)
+        {
+            Block eco = FindBlock("economy") ?? throw new InvalidOperationException("bloco economy não encontrado");
+            List<string> dealers = UnionArray(eco, "unlocked_dealers", dealersList);
+            List<string> agencies = UnionArray(eco, "unlocked_recruitments", agenciesList);
+            return new DealersResult { TotalDealers = dealers.Count, TotalAgencies = agencies.Count };
+        }
+
+        // ---------- AI drivers (hired + agency offers) ----------
+        // Hired drivers are "driver_ai : driver.NNN" blocks whose token appears in
+        // a garage block's drivers[] array. Agency candidates are the tokens in
+        // the economy block's drivers_offer[] array. The player himself is
+        // "driver_player : driver.100" and is NEVER touched by this feature.
+        // driver_ai blocks have NO ecodriving field — only the 6 skills below.
+        private static readonly string[] DriverSkillFields =
+        {
+            "adr", "long_dist", "heavy", "fragile", "urgent", "mechanical"
+        };
+
+        public sealed class DriverTargets
+        {
+            public List<string> Hired = new List<string>();
+            public List<string> Agency = new List<string>();
+        }
+
+        public sealed class DriversResult
+        {
+            public int Hired;
+            public int Agency;
+        }
+
+        /// <summary>
+        /// Collect the target driver tokens: hired = driver.NNN refs in garage
+        /// blocks' drivers[] arrays (except the player, driver.100); agency =
+        /// refs in the economy block's drivers_offer[] array. No duplicates;
+        /// a token that is already hired is not counted as agency.
+        /// </summary>
+        public DriverTargets CollectDriverTargets()
+        {
+            var targets = new DriverTargets();
+            var hiredSet = new HashSet<string>();
+            foreach (Block block in _blocks.Where(b => b.Name == "garage"))
+            {
+                foreach (string token in ParseArray(block, "drivers").Entries)
+                {
+                    if (token != "null" && token != "driver.100" && hiredSet.Add(token))
+                        targets.Hired.Add(token);
+                }
+            }
+            var agencySet = new HashSet<string>();
+            Block eco = FindBlock("economy");
+            if (eco != null)
+            {
+                foreach (string token in ParseArray(eco, "drivers_offer").Entries)
+                {
+                    if (token != "null" && token != "driver.100"
+                        && !hiredSet.Contains(token) && agencySet.Add(token))
+                        targets.Agency.Add(token);
+                }
+            }
+            return targets;
+        }
+
+        /// <summary>
+        /// Max out every hired driver and every current agency candidate:
+        /// the 6 skills to rank 6 and experience_points to the player's cap,
+        /// ONLY inside each target's own driver_ai block.
+        /// </summary>
+        public DriversResult MaxDrivers()
+        {
+            DriverTargets targets = CollectDriverTargets();
+            var result = new DriversResult();
+            foreach (string token in targets.Hired)
+                if (MaxDriverBlock(token)) result.Hired++;
+            foreach (string token in targets.Agency)
+                if (MaxDriverBlock(token)) result.Agency++;
+            return result;
+        }
+
+        private bool MaxDriverBlock(string token)
+        {
+            Block b = _blocks.FirstOrDefault(x => x.Name == "driver_ai" && x.Id == token);
+            if (b == null) return false;
+            foreach (string skill in DriverSkillFields)
+            {
+                int idx = FindFieldLine(b, skill);
+                if (idx >= 0) b.Lines[idx] = $" {skill}: {MaxSkillRank}";
+            }
+            int xpIdx = FindFieldLine(b, "experience_points");
+            if (xpIdx >= 0) b.Lines[xpIdx] = $" experience_points: {MaxXp}";
+            return true;
         }
     }
 }

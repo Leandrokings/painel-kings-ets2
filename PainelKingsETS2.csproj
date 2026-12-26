@@ -17,7 +17,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    <Version>1.0.0</Version>
+    <Version>1.2.0</Version>
     <Product>Painel Kings — ETS2</Product>
     <Authors>Leandro Kings</Authors>
   </PropertyGroup>
@@ -25,6 +25,12 @@
   <ItemGroup>
     <Compile Remove="tests\**\*.cs" />
     <None Remove="tests\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="src\discovered-full.txt" LogicalName="PainelKings.discovered-full.txt" />
+    <EmbeddedResource Include="src\dealers-full.txt" LogicalName="PainelKings.dealers-full.txt" />
+    <EmbeddedResource Include="src\agencies-full.txt" LogicalName="PainelKings.agencies-full.txt" />
   </ItemGroup>
 
 </Project>

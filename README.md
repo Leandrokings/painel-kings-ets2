@@ -13,6 +13,8 @@ Ferramenta simples para **Euro Truck Simulator 2 (versão 1.62)**: dinheiro, XP 
 - **XP e habilidades no máximo** (nível 150) — habilidades de caminhão **e** de ônibus (DLC Coaches)
 - **Comprar todas as garagens** — todas grandes, com 5 vagas
 - **Desbloquear mapa (100%)** — libera o mapa inteiro como descoberto (lista de itens da versão 1.62)
+- **Upar motoristas** — contratados e candidatos da agência com habilidades e XP no máximo
+- **Desbloquear concessionárias e agências** — todas liberadas no mapa
 - **Backup automático** antes de cada alteração + botão **Restaurar backup**
 
 ## Como baixar

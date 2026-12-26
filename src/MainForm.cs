@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
@@ -24,6 +25,9 @@ namespace PainelKings
         private readonly Button _btnSetMoney;
         private readonly Button _btnMaxXp;
         private readonly Button _btnGarages;
+        private readonly Button _btnUnlockMap;
+        private readonly Button _btnDrivers;
+        private readonly Button _btnDealers;
         private readonly Button _btnRestore;
 
         private SiiSaveFile _save;
@@ -31,18 +35,18 @@ namespace PainelKings
 
         public MainForm()
         {
-            Text = "Painel Kings — ETS2";
+            Text = "Painel Kings — ETS2 v1.2";
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(560, 520);
-            MinimumSize = new Size(576, 559);
+            ClientSize = new Size(560, 652);
+            MinimumSize = new Size(576, 691);
             Font = new Font("Segoe UI", 10f);
             BackColor = Color.FromArgb(23, 24, 28);
             ForeColor = Color.White;
 
             var title = new Label
             {
-                Text = "👑 Painel Kings — ETS2",
+                Text = "👑 Painel Kings — ETS2 v1.2",
                 Font = new Font("Segoe UI", 17f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(242, 194, 48),
                 AutoSize = true,
@@ -93,13 +97,16 @@ namespace PainelKings
                 Text = "Ações (1 clique)",
                 ForeColor = Color.FromArgb(242, 194, 48),
                 Location = new Point(16, 196),
-                Size = new Size(528, 128)
+                Size = new Size(528, 260)
             };
             _btnAdd100k = MakeButton("+100 mil", 12, 26, BtnAdd100k_Click);
             _btnAdd1M = MakeButton("+1 milhão", 184, 26, BtnAdd1M_Click);
             _btnSetMoney = MakeButton("Definir dinheiro…", 356, 26, BtnSetMoney_Click);
             _btnMaxXp = MakeButton("XP e habilidades no máximo", 12, 70, BtnMaxXp_Click, 250);
             _btnGarages = MakeButton("Comprar todas as garagens", 280, 70, BtnGarages_Click, 236);
+            _btnUnlockMap = MakeButton("Desbloquear mapa (100%)", 12, 114, BtnUnlockMap_Click, 504);
+            _btnDrivers = MakeButton("Upar motoristas (contratados e agência)", 12, 158, BtnDrivers_Click, 504);
+            _btnDealers = MakeButton("Desbloquear concessionárias e agências", 12, 202, BtnDealers_Click, 504);
             _btnAdd1M.BackColor = Color.FromArgb(242, 194, 48);
             _btnAdd1M.ForeColor = Color.Black;
             _btnAdd1M.FlatAppearance.BorderColor = Color.FromArgb(242, 194, 48);
@@ -108,12 +115,15 @@ namespace PainelKings
             actionsBox.Controls.Add(_btnSetMoney);
             actionsBox.Controls.Add(_btnMaxXp);
             actionsBox.Controls.Add(_btnGarages);
+            actionsBox.Controls.Add(_btnUnlockMap);
+            actionsBox.Controls.Add(_btnDrivers);
+            actionsBox.Controls.Add(_btnDealers);
             Controls.Add(actionsBox);
 
             _btnRestore = new Button
             {
                 Text = "Restaurar backup",
-                Location = new Point(16, 332),
+                Location = new Point(16, 464),
                 Size = new Size(180, 30),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(38, 38, 44),
@@ -128,7 +138,7 @@ namespace PainelKings
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
-                Location = new Point(16, 370),
+                Location = new Point(16, 502),
                 Size = new Size(528, 104),
                 Font = new Font("Consolas", 9f),
                 BackColor = Color.FromArgb(13, 13, 16),
@@ -140,7 +150,7 @@ namespace PainelKings
             {
                 Text = "Feito por Leandro Kings",
                 AutoSize = true,
-                Location = new Point(16, 484),
+                Location = new Point(16, 616),
                 ForeColor = Color.FromArgb(160, 160, 170)
             };
             Controls.Add(footer);
@@ -148,7 +158,7 @@ namespace PainelKings
             var btnInsta = new Button
             {
                 Text = "Instagram",
-                Location = new Point(306, 480),
+                Location = new Point(306, 612),
                 Size = new Size(118, 28),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(166, 38, 164),
@@ -163,7 +173,7 @@ namespace PainelKings
             var btnDonate = new Button
             {
                 Text = "❤ Donate",
-                Location = new Point(432, 480),
+                Location = new Point(432, 612),
                 Size = new Size(112, 28),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(242, 194, 48),
@@ -274,6 +284,9 @@ namespace PainelKings
             _btnSetMoney.Enabled = enabled;
             _btnMaxXp.Enabled = enabled;
             _btnGarages.Enabled = enabled;
+            _btnUnlockMap.Enabled = enabled;
+            _btnDrivers.Enabled = enabled;
+            _btnDealers.Enabled = enabled;
             _btnRestore.Enabled = enabled;
         }
 
@@ -367,6 +380,38 @@ namespace PainelKings
             ApplyEdit("Comprar TODAS as garagens e deixar todas no tamanho Grande (5 vagas)?",
                 () => res = _doc.BuyAllGarages(),
                 () => $"Garagens: {res?.Changed ?? 0} compradas/ampliadas, {res?.AlreadyLarge ?? 0} já eram grandes, de {res?.Total ?? 0} no total.");
+        }
+
+        private void BtnUnlockMap_Click(object sender, EventArgs e)
+        {
+            SiiDocument.MapUnlockResult res = null;
+            ApplyEdit("Desbloquear o mapa inteiro (100% descoberto)?",
+                () => res = _doc.UnlockMap(SiiDocument.LoadFullDiscoveredList()),
+                () => $"Mapa desbloqueado: {(res?.After ?? 0).ToString("N0", PtBr)} itens descobertos ({(res?.Added ?? 0).ToString("N0", PtBr)} novos adicionados; antes eram {(res?.Before ?? 0).ToString("N0", PtBr)}).");
+        }
+
+        private void BtnDrivers_Click(object sender, EventArgs e)
+        {
+            var targets = _doc.CollectDriverTargets();
+            if (targets.Hired.Count == 0 && targets.Agency.Count == 0)
+            {
+                Log("Nenhum motorista contratado ou em oferta na agência foi encontrado — nada foi alterado.");
+                MessageBox.Show(this, "Nenhum motorista contratado ou em oferta na agência foi encontrado — nada foi alterado.",
+                    "Painel Kings — ETS2", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            SiiDocument.DriversResult res = null;
+            ApplyEdit("Upar os motoristas contratados e os candidatos atuais da agência (habilidades e XP no máximo)?",
+                () => res = _doc.MaxDrivers(),
+                () => $"Motoristas upados: {res?.Hired ?? 0} contratado(s) e {res?.Agency ?? 0} da agência (habilidades e XP no máximo).");
+        }
+
+        private void BtnDealers_Click(object sender, EventArgs e)
+        {
+            SiiDocument.DealersResult res = null;
+            ApplyEdit("Desbloquear todas as concessionárias e agências de recrutamento do mapa?",
+                () => res = _doc.UnlockDealersAgencies(SiiDocument.LoadFullDealersList(), SiiDocument.LoadFullAgenciesList()),
+                () => $"Concessionárias desbloqueadas: {res?.TotalDealers ?? 0}. Agências desbloqueadas: {res?.TotalAgencies ?? 0}.");
         }
 
         private void BtnRestore_Click(object sender, EventArgs e)
