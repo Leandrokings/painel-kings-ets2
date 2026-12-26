@@ -8,6 +8,7 @@ Ferramenta simples para **Euro Truck Simulator 2 (versão 1.62)**: dinheiro, XP 
 - **+100 mil** / **+1 milhão** / **definir dinheiro** no valor que você quiser
 - **XP e habilidades no máximo** (nível 150) — habilidades de caminhão **e** de ônibus (DLC Coaches)
 - **Comprar todas as garagens** — todas grandes, com 5 vagas
+- **Desbloquear mapa (100%)** — libera o mapa inteiro como descoberto (lista de itens da versão 1.62)
 - **Backup automático** antes de cada alteração + botão **Restaurar backup**
 
 ## Como baixar
@@ -39,6 +40,7 @@ Como o programa é novo e não tem assinatura digital, o Windows pode mostrar um
 ## Créditos
 
 Feito por **Leandro Kings**
+- A lista de itens descobertos do botão de mapa vem do pacote da comunidade **RODONITCHO MODS** — crédito a ele pelo levantamento.
 - 📷 Instagram: [@kings_leandro](https://www.instagram.com/kings_leandro)
 - ❤️ Donate: [livepix.gg/leandrokings](https://livepix.gg/leandrokings)
 
